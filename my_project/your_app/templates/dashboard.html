@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block title %}Votre guide diabète - Tableau de bord{% endblock %}
+
+{% block extra_head %}
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    * { font-family: 'Cairo', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh; }
+    .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .card-hover:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2); }
+    .nav-btn { transition: all 0.3s ease; position: relative; }
+    .nav-btn.active { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+    .section-hidden { display: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="header-container">
+    <div class="max-w-7xl mx-auto px-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <i class="fas fa-heartbeat text-4xl"></i>
+                <div>
+                    <h1 class="text-4xl font-bold">Votre guide diabète</h1>
+                    <p class="text-purple-100 mt-1">Une plate-forme complète pour gérer votre santé</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                {% if user.is_authenticated %}
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg font-medium">{{ user.get_full_name|default:user.username }}</span>
+                        <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg text-white transition">
+                                <i class="fas fa-sign-out-alt ml-2"></i>Déconnexion
+                            </button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Navigation Tabs -->
+<div class="sticky top-0 z-40 bg-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4">
+        <div class="flex overflow-x-auto gap-2 py-4">
+            <button class="nav-btn active flex-shrink-0 px-6 py-3 rounded-lg hover:bg-gray-100 transition" data-section="home"> <i class="fas fa-home ml-2"></i>Accueil</button>
+            {% if user.is_authenticated %}
+                {% if user.profile.role == 'patient' %}
+                    <button class="nav-btn flex-shrink-0 px-6 py-3 rounded-lg hover:bg-gray-100 transition" data-section="measurements"> <i class="fas fa-chart-line ml-2"></i>Mesures</button>
+                {% elif user.profile.role == 'doctor' or user.profile.role == 'admin' %}
+                    <button class="nav-btn flex-shrink-0 px-6 py-3 rounded-lg hover:bg-gray-100 transition" data-section="stats"> <i class="fas fa-chart-bar ml-2"></i>Statistiques</button>
+                {% endif %}
+                <button class="nav-btn flex-shrink-0 px-6 py-3 rounded-lg hover:bg-gray-100 transition" data-section="tips"> <i class="fas fa-lightbulb ml-2"></i>Conseils nutritionnels</button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<main class="max-w-7xl mx-auto px-4 py-8 pb-20">
+    <!-- Home Section -->
+    <section id="homeSection" class="tab-content">
+        {% if user.is_authenticated %}
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Bienvenue, {{ user.get_full_name|default:user.username }} 👋</h2>
+                <p class="text-gray-600">Nous vous aiderons à suivre votre santé et à améliorer votre mode de vie</p>
+            </div>
+
+            <!-- Quick Links Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <a href="{% url 'patient_list' %}" class="block p-6 bg-white rounded-2xl shadow hover:shadow-md transition text-right">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-semibold">Médecins généralistes</h3>
+                            <p class="text-sm text-gray-500">Voir et gérer les médecins généralistes enregistrés</p>
+                        </div>
+                        <div class="text-3xl text-blue-600"><i class="fas fa-users"></i></div>
+                    </div>
+                </a>
+
+                <a href="{% url 'doctor_list' %}" class="block p-6 bg-white rounded-2xl shadow hover:shadow-md transition text-right">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-semibold">Médecins</h3>
+                            <p class="text-sm text-gray-500">Liste des médecins et contact</p>
+                        </div>
+                        <div class="text-3xl text-green-600"><i class="fas fa-stethoscope"></i></div>
+                    </div>
+                </a>
+
+                <a href="{% url 'measurement_add' %}" class="block p-6 bg-white rounded-2xl shadow hover:shadow-md transition text-right">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-semibold">Mesures</h3>
+                            <p class="text-sm text-gray-500">Ajouter une nouvelle mesure أو voir les mesures</p>
+                        </div>
+                        <div class="text-3xl text-purple-600"><i class="fas fa-chart-line"></i></div>
+                    </div>
+                </a>
+
+                <a href="{% url 'foodtips' %}" class="block p-6 bg-white rounded-2xl shadow hover:shadow-md transition text-right">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-semibold">Conseils</h3>
+                            <p class="text-sm text-gray-500">Voir les conseils nutritionnels recommandés</p>
+                        </div>
+                        <div class="text-3xl text-red-500"><i class="fas fa-lightbulb"></i></div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- other sections follow (measurements, stats, tips) -->
+        {% endif %}
+
+    </section>
+
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Tab Switching
+function switchTab(element) {
+    const section = element.dataset.section;
+    const sectionId = section + 'Section';
+    const sections = document.querySelectorAll('.tab-content');
+    sections.forEach(s => s.classList.add('section-hidden'));
+    const targetSection = document.getElementById(sectionId);
+    if (targetSection) { targetSection.classList.remove('section-hidden'); }
+    const navBtns = document.querySelectorAll('.nav-btn');
+    navBtns.forEach(btn => btn.classList.remove('active'));
+    element.classList.add('active');
+}
+
+document.querySelectorAll('.nav-btn').forEach(btn => { btn.addEventListener('click', function() { switchTab(this); }); });
+</script>
+{% endblock %}

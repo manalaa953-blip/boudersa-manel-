@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Médecins{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1>Liste Médecins</h1>
+    
+    <a href="{% url 'doctor_create' %}" class="btn btn-primary mb-3">Ajouter un médecin</a>
+
+    {% if doctors %}
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Spécialité</th>
+                    <th>Numéro de licence</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for doctor in doctors %}
+                    <tr>
+                        <td>{{ doctor.user.get_full_name|default:doctor.user.username }}</td>
+                        <td>{{ doctor.specialization }}</td>
+                        <td>{{ doctor.license_number }}</td>
+                        <td>
+                            <a href="{% url 'doctor_detail' doctor.pk %}" class="btn btn-sm btn-info">Voir</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="alert alert-info">Aucun médecin enregistré</div>
+    {% endif %}
+</div>
+{% endblock %}

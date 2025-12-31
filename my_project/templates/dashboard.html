@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Votre Guide Diabétique - Tableau de bord{% endblock %}</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            font-family: 'Cairo', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+        
+        .nav-btn {
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .form-input {
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 12px 16px;
+            transition: all 0.3s ease;
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            padding: 12px 24px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 350px;
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+        
+        .section-hidden {
+            display: none !important;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-primary {
+            background: #e0e7ff;
+            color: #4f46e5;
+        }
+        
+        .badge-success {
+            background: #dcfce7;
+            color: #15803d;
+        }
+        
+        .badge-warning {
+            background: #fef3c7;
+            color: #b45309;
+        }
+        
+        .header-container {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            margin-bottom: 40px;
+            border-radius: 0;
+        }
+        
+        .quick-action {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            padding: 20px;
+            border-radius: 12px;
+            background: white;
+            border: 2px solid #f3f4f6;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .quick-action:hover {
+            border-color: #667eea;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.1);
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .quick-action i {
+            font-size: 32px;
+        }
+        
+        .record-item {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 12px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+        
+        .record-item:hover {
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.1);
+        }
+        
+        .tab-content {
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        table thead {
+            background: #f3f4f6;
+        }
+        
+        table th, table td {
+            padding: 12px;
+            text-align: right;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        table tr:hover {
+            background: #f9fafb;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header-container">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <i class="fas fa-heartbeat text-4xl"></i>
+                    <div>
+                        <h1 class="text-4xl font-bold">Votre Guide Diabétique</h1>
+                        <p class="text-purple-100 mt-1">Une plateforme complète pour gérer votre santé</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    {% if user.is_authenticated %}
+                        <div class="flex items-center gap-3">
+                            <span class="text-lg font-medium">{{ user.get_full_name|default:user.username }}</span>
+                            <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg text-white transition">
+                                    <i class="fas fa-sign-out-alt ml-2"></i>Déconnexion
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="sticky top-0 z-40 bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex overflow-x-auto gap-2 py-4">
+                <button class="nav-btn active flex-shrink-0 px-6 py-3 rounded-lg hover:bg-gray-100 transition" data-section="home">
+                    <i class="fas fa-home ml-2"></i>Accueil
+                </button>
+                {% if user.is_authenticated %}
+                    {% if user.profile.role == 'patient' %}
+                        <button class="nav-btn flex-shrink-0 px-6 py-3 rounded-lg hover:bg-gray-100 transition" data-section="measurements">
+                            <i class="fas fa-chart-line ml-2"></i>Mesures
+                        </button>
+                    {% elif user.profile.role == 'doctor' or user.profile.role == 'admin' %}
+                        <button class="nav-btn flex-shrink-0 px-6 py-3 rounded-lg hover:bg-gray-100 transition" data-section="stats">
+                            <i class="fas fa-chart-bar ml-2"></i>Statistiques
+                        </button>
+                    {% endif %}
+                    <button class="nav-btn flex-shrink-0 px-6 py-3 rounded-lg hover:bg-gray-100 transition" data-section="tips">
+                        <i class="fas fa-lightbulb ml-2"></i>Conseils nutrition
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-8 pb-20">
+        
+        <!-- Home Section -->
+        <section id="homeSection" class="tab-content">
+            {% if user.is_authenticated %}
+                <!-- Welcome Message -->
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Bienvenue, {{ user.get_full_name|default:user.username }} 👋</h2>
+                    <p class="text-gray-600">Nous vous aidons à suivre votre santé et à améliorer votre style de vie</p>
+                </div>
+
+                <!-- Quick Links Grid (Patients, Doctors, Measurements, Tips) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                    <a href="{% url 'patient_list' %}" class="block p-6 bg-white rounded-2xl shadow hover:shadow-md transition text-right">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-lg font-semibold">Patients</h3>
+                                <p class="text-sm text-gray-500">Voir et gérer les dossiers des patients</p>
+                            </div>
+                            <div class="text-3xl text-blue-600"><i class="fas fa-users"></i></div>
+                        </div>
+                    </a>
+
+                    <a href="{% url 'doctor_list' %}" class="block p-6 bg-white rounded-2xl shadow hover:shadow-md transition text-right">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-lg font-semibold">Médecins</h3>
+                                <p class="text-sm text-gray-500">Liste des médecins et communication</p>
+                            </div>
+                            <div class="text-3xl text-green-600"><i class="fas fa-stethoscope"></i></div>
+                        </div>
+                    </a>
+
+                    <a href="{% url 'measurement_add' %}" class="block p-6 bg-white rounded-2xl shadow hover:shadow-md transition text-right">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-lg font-semibold">Mesures</h3>
+                                <p class="text-sm text-gray-500">Ajouter une nouvelle mesure ou consulter les mesures</p>
+                            </div>
+                            <div class="text-3xl text-purple-600"><i class="fas fa-chart-line"></i></div>
+                        </div>
+                    </a>
+
+                    <a href="{% url 'foodtips' %}" class="block p-6 bg-white rounded-2xl shadow hover:shadow-md transition text-right">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-lg font-semibold">Conseils</h3>
+                                <p class="text-sm text-gray-500">Consultez les conseils nutritionnels recommandés</p>
+                            </div>
+                            <div class="text-3xl text-red-500"><i class="fas fa-lightbulb"></i></div>
+                        </div>
+                    </a>
+                </div>
+
+                {% if user.profile.role == 'patient' %}
+                    <!-- Patient Dashboard -->
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="stat-card card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm font-medium">Dernière glycémie</p>
+                                    <p id="lastGlucose" class="text-4xl font-bold text-red-600 mt-2">{% if last_glucose %}{{ last_glucose }}{% else %}--{% endif %}</p>
+                                    <p class="text-xs text-gray-500 mt-1">mg/dL</p>
+                                </div>
+                                <i class="fas fa-heartbeat text-4xl text-red-400 opacity-20"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm font-medium">Glycémie moyenne</p>
+                                    <p id="avgGlucose" class="text-4xl font-bold text-green-600 mt-2">{{ avg_personal_glucose|floatformat:1 }}</p>
+                                    <p class="text-xs text-gray-500 mt-1">7 derniers jours</p>
+                                </div>
+                                <i class="fas fa-chart-line text-4xl text-green-400 opacity-20"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm font-medium">Nombre de mesures</p>
+                                    <p id="totalMeasurements" class="text-4xl font-bold text-blue-600 mt-2">{{ total_personal_measurements }}</p>
+                                    <p class="text-xs text-gray-500 mt-1">mesure enregistrée</p>
+                                </div>
+                                <i class="fas fa-list text-4xl text-blue-400 opacity-20"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart -->
+                    {% if chart_data %}
+                    <div class="bg-white rounded-2xl p-8 mb-8 shadow-lg">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6">
+                            <i class="fas fa-chart-line ml-2"></i>Progression des glycémies
+                        </h3>
+                        <div class="h-80">
+                            <canvas id="patientGlucoseChart"></canvas>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Quick Actions -->
+                    <div class="mb-8">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4">Actions rapides</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <a href="{% url 'measurement_add' %}" class="quick-action">
+                                <i class="fas fa-plus-circle text-purple-600"></i>
+                                <p class="font-semibold text-gray-800">Mesure Nouveau</p>
+                            </a>
+                            <a href="{% url 'foodtips' %}" class="quick-action">
+                                <i class="fas fa-utensils text-green-600"></i>
+                                <p class="font-semibold text-gray-800">Alimentation</p>
+                            </a>
+                            <a href="{% url 'foodtip_create' %}" class="quick-action">
+                                <i class="fas fa-lightbulb text-orange-600"></i>
+                                <p class="font-semibold text-gray-800">Suggestion</p>
+                            </a>
+                            <a href="{% url 'doctor_list' %}" class="quick-action">
+                                <i class="fas fa-user-md text-blue-600"></i>
+                                <p class="font-semibold text-gray-800">Médecins</p>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Recent Data -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Recent Measurements -->
+                        <div class="bg-white rounded-2xl p-8 shadow-lg">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">
+                                <i class="fas fa-history ml-2"></i>Dernières mesures
+                            </h3>
+                            <div id="recentMeasurements" class="space-y-3">
+                                {% if recent_measurements %}
+                                    {% for m in recent_measurements|slice:":5" %}
+                                    <div class="record-item">
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <p class="font-semibold text-gray-800">{{ m.get_measurement_type_display }}</p>
+                                                <p class="text-sm text-gray-600">
+                                                    {% if m.measurement_type == "bp" %}
+                                                        {{ m.systolic }}/{{ m.diastolic }}
+                                                    {% else %}
+                                                        {{ m.value }} {{ m.unit }}
+                                                    {% endif %}
+                                                </p>
+                                            </div>
+                                            <span class="text-xs text-gray-500">{{ m.measured_at|date:"d/m H:i" }}</span>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <p class="text-gray-500 text-center py-8">Aucune mesure enregistrée</p>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Recent Tips -->
+                        <div class="bg-white rounded-2xl p-8 shadow-lg">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">
+                                <i class="fas fa-lightbulb ml-2"></i>Conseils recommandés
+                            </h3>
+                            <div class="space-y-3">
+                                {% if tips %}
+                                    {% for tip in tips|slice:":5" %}
+                                    <div class="record-item">
+                                        <div>
+                                            <p class="font-semibold text-gray-800">{{ tip.title }}</p>
+                                            <p class="text-sm text-gray-600 mt-1">{{ tip.content|truncatewords:10 }}</p>
+                                            <div class="flex gap-2 mt-3">
+                                                <span class="badge badge-primary">{{ tip.get_category_display }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <p class="text-gray-500 text-center py-8">Aucun conseil disponible</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                {% elif user.profile.role == 'doctor' %}
+                    <!-- Doctor Dashboard -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                        <div class="stat-card card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm font-medium">Patients</p>
+                                    <p id="totalPatients" class="text-4xl font-bold text-purple-600 mt-2">{{ total_patients|default:0 }}</p>
+                                </div>
+                                <i class="fas fa-users text-4xl text-purple-400 opacity-20"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm font-medium">Mesures enregistrées</p>
+                                    <p id="patientMeasurements" class="text-4xl font-bold text-blue-600 mt-2">{{ patient_measurements_count|default:0 }}</p>
+                                </div>
+                                <i class="fas fa-chart-bar text-4xl text-blue-400 opacity-20"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm font-medium">Glycémie moyenne</p>
+                                    <p id="avgPatientGlucose" class="text-4xl font-bold text-green-600 mt-2">{{ avg_patient_glucose|floatformat:1 }}</p>
+                                </div>
+                                <i class="fas fa-heartbeat text-4xl text-green-400 opacity-20"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm font-medium">Conseils en attente</p>
+                                    <p id="pendingTips" class="text-4xl font-bold text-red-600 mt-2">{{ pending_tips|default:0 }}</p>
+                                </div>
+                                <i class="fas fa-clock text-4xl text-red-400 opacity-20"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart for Doctor -->
+                    <div class="bg-white rounded-2xl p-8 mb-8 shadow-lg">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6">
+                            <i class="fas fa-chart-bar ml-2"></i>Distribution des mesures patients
+                        </h3>
+                        <div class="h-80">
+                            <canvas id="doctorMeasurementChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="mb-8">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4">Actions rapides</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                            <a href="{% url 'patient_list' %}" class="quick-action">
+                                <i class="fas fa-user-plus text-blue-600"></i>
+                                <p class="font-semibold text-gray-800 text-sm">Patients</p>
+                            </a>
+                            <a href="{% url 'measurement_add' %}" class="quick-action">
+                                <i class="fas fa-plus-circle text-purple-600"></i>
+                                <p class="font-semibold text-gray-800 text-sm">Mesure</p>
+                            </a>
+                            <a href="{% url 'foodtip_create' %}" class="quick-action">
+                                <i class="fas fa-lightbulb text-orange-600"></i>
+                                <p class="font-semibold text-gray-800 text-sm">Conseil</p>
+                            </a>
+                            <a href="{% url 'foodtips_pending' %}" class="quick-action">
+                                <i class="fas fa-clock text-red-600"></i>
+                                <p class="font-semibold text-gray-800 text-sm">En attente</p>
+                            </a>
+                            <a href="{% url 'inbox' %}" class="quick-action">
+                                <i class="fas fa-envelope text-green-600"></i>
+                                <p class="font-semibold text-gray-800 text-sm">Messages</p>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Recent Data -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Recent Patients -->
+                        <div class="bg-white rounded-2xl p-8 shadow-lg">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">
+                                <i class="fas fa-users ml-2"></i>Derniers patients
+                            </h3>
+                            <div class="overflow-x-auto">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Nom</th>
+                                            <th>Email</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for patient in recent_patients|slice:":5" %}
+                                            <tr>
+                                                <td><strong>{{ patient.user.get_full_name|default:patient.user.username }}</strong></td>
+                                                <td>{{ patient.user.email }}</td>
+                                            </tr>
+                                        {% empty %}
+                                            <tr><td colspan="2" class="text-center text-gray-500">Pas de patients</td></tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Recent Tips -->
+                        <div class="bg-white rounded-2xl p-8 shadow-lg">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">
+                                <i class="fas fa-lightbulb ml-2"></i>Derniers conseils
+                            </h3>
+                            <div class="space-y-3">
+                                {% for tip in recent_tips|slice:":5" %}
+                                <div class="record-item">
+                                    <p class="font-semibold text-gray-800">{{ tip.title }}</p>
+                                    <p class="text-sm text-gray-600 mt-1">{{ tip.content|truncatewords:8 }}</p>
+                                </div>
+                                {% empty %}
+                                <p class="text-gray-500 text-center py-8">Aucun conseil</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                {% elif user.profile.role == 'admin' %}
+                    <!-- Admin Dashboard -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                        <div class="stat-card card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm font-medium">Patients</p>
+                                    <p id="totalPatients" class="text-4xl font-bold text-blue-600 mt-2">{{ total_patients|default:0 }}</p>
+                                    <p class="text-xs text-gray-500 mt-1">+{{ new_patients_7days }} cette semaine</p>
+                                </div>
+                                <i class="fas fa-users text-4xl text-blue-400 opacity-20"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm font-medium">Médecins</p>
+                                    <p id="totalDoctors" class="text-4xl font-bold text-green-600 mt-2">{{ total_doctors|default:0 }}</p>
+                                </div>
+                                <i class="fas fa-stethoscope text-4xl text-green-400 opacity-20"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm font-medium">Mesures</p>
+                                    <p id="totalMeasurements" class="text-4xl font-bold text-purple-600 mt-2">{{ total_measurements|default:0 }}</p>
+                                    <p class="text-xs text-gray-500 mt-1">{{ today_measurements }} aujourd'hui</p>
+                                </div>
+                                <i class="fas fa-chart-bar text-4xl text-purple-400 opacity-20"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card card-hover">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm font-medium">Conseils</p>
+                                    <p id="totalTips" class="text-4xl font-bold text-yellow-600 mt-2">{{ published_tips }}</p>
+                                    <p class="text-xs text-gray-500 mt-1">{{ pending_tips }} En attente</p>
+                                </div>
+                                <i class="fas fa-lightbulb text-4xl text-yellow-400 opacity-20"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts for Admin -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                        <!-- Measurements Chart -->
+                        <div class="bg-white rounded-2xl p-8 shadow-lg">
+                            <h3 class="text-xl font-bold text-gray-800 mb-4">
+                                <i class="fas fa-chart-line ml-2"></i>Activité des mesures
+                            </h3>
+                            <div class="h-80">
+                                <canvas id="adminMeasurementChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Doctor Activity Chart -->
+                        <div class="bg-white rounded-2xl p-8 shadow-lg">
+                            <h3 class="text-xl font-bold text-gray-800 mb-4">
+                                <i class="fas fa-user-md ml-2"></i>Activité des médecins
+                            </h3>
+                            <div class="h-80">
+                                <canvas id="doctorActivityChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="mb-8">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4">Actions rapides</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                            <a href="{% url 'patient_list' %}" class="quick-action">
+                                <i class="fas fa-user-plus text-blue-600"></i>
+                                <p class="font-semibold text-gray-800 text-sm">Patient</p>
+                            </a>
+                            <a href="{% url 'doctor_list' %}" class="quick-action">
+                                <i class="fas fa-stethoscope text-green-600"></i>
+                                <p class="font-semibold text-gray-800 text-sm">Médecin</p>
+                            </a>
+                            <a href="{% url 'measurement_add' %}" class="quick-action">
+                                <i class="fas fa-plus-circle text-purple-600"></i>
+                                <p class="font-semibold text-gray-800 text-sm">Mesure</p>
+                            </a>
+                            <a href="{% url 'foodtip_create' %}" class="quick-action">
+                                <i class="fas fa-lightbulb text-orange-600"></i>
+                                <p class="font-semibold text-gray-800 text-sm">Conseil</p>
+                            </a>
+                            <a href="{% url 'foodtips_pending' %}" class="quick-action">
+                                <i class="fas fa-clock text-red-600"></i>
+                                <p class="font-semibold text-gray-800 text-sm">En attente</p>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Data Tables -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Recent Patients -->
+                        <div class="bg-white rounded-2xl p-8 shadow-lg">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">
+                                <i class="fas fa-users ml-2"></i>Derniers patients
+                            </h3>
+                            <div class="overflow-x-auto">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Nom</th>
+                                            <th>Email</th>
+                                            <th>Numéro médical</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for patient in recent_patients|slice:":5" %}
+                                            <tr>
+                                                <td><strong>{{ patient.user.get_full_name|default:patient.user.username }}</strong></td>
+                                                <td>{{ patient.user.email }}</td>
+                                                <td>{{ patient.medical_id|default:'---' }}</td>
+                                            </tr>
+                                        {% empty %}
+                                            <tr><td colspan="3" class="text-center text-gray-500">Pas de patients</td></tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Recent Registrations -->
+                        <div class="bg-white rounded-2xl p-8 shadow-lg">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">
+                                <i class="fas fa-user-check ml-2"></i>Derniers enregistrements
+                            </h3>
+                            <div class="overflow-x-auto">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Utilisateur</th>
+                                            <th>Email</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for user_reg in recent_registrations|slice:":5" %}
+                                            <tr>
+                                                <td>{{ user_reg.get_full_name|default:user_reg.username }}</td>
+                                                <td>{{ user_reg.email }}</td>
+                                                <td>{{ user_reg.date_joined|date:"d/m/Y" }}</td>
+                                            </tr>
+                                        {% empty %}
+                                            <tr><td colspan="3" class="text-center text-gray-500">Pas d'enregistrements</td></tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+            {% else %}
+                <!-- Welcome for Non-Authenticated Users -->
+                <div class="bg-white rounded-2xl p-12 text-center card-hover shadow-lg">
+                    <i class="fas fa-heart text-6xl text-purple-600 mb-4"></i>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-4">Bienvenue dans Votre Guide Diabétique</h2>
+                    <p class="text-gray-600 text-lg mb-8">Une plateforme complète pour vous aider à gérer votre santé</p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <a href="{% url 'register' %}" class="btn-primary inline-block">
+                            <i class="fas fa-user-plus ml-2"></i>Créer un nouveau compte
+                        </a>
+                        <a href="{% url 'login' %}" class="px-6 py-3 border-2 border-purple-600 text-purple-600 rounded-lg font-semibold hover:bg-purple-50 transition inline-block">
+                            <i class="fas fa-sign-in-alt ml-2"></i>Se connecter
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Features Overview -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
+                    <div class="stat-card card-hover">
+                        <i class="fas fa-chart-line text-3xl text-purple-600 mb-3"></i>
+                        <h3 class="font-bold text-gray-800 mb-2">Suivi des mesures</h3>
+                        <p class="text-sm text-gray-600">Enregistrez vos glycémies et suivez votre progression</p>
+                    </div>
+                    <div class="stat-card card-hover">
+                        <i class="fas fa-apple-alt text-3xl text-green-600 mb-3"></i>
+                        <h3 class="font-bold text-gray-800 mb-2">Gestion de la nutrition</h3>
+                        <p class="text-sm text-gray-600">Enregistrez les repas et les calories</p>
+                    </div>
+                    <div class="stat-card card-hover">
+                        <i class="fas fa-user-md text-3xl text-blue-600 mb-3"></i>
+                        <h3 class="font-bold text-gray-800 mb-2">Communication avec les médecins</h3>
+                        <p class="text-sm text-gray-600">Communication directe avec votre équipe médicale</p>
+                    </div>
+                    <div class="stat-card card-hover">
+                        <i class="fas fa-lightbulb text-3xl text-orange-600 mb-3"></i>
+                        <h3 class="font-bold text-gray-800 mb-2">Conseils intelligents</h3>
+                        <p class="text-sm text-gray-600">Suggestions personnalisées pour votre mode de vie</p>
+                    </div>
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- Measurements Section (Patient Only) -->
+        {% if user.is_authenticated and user.profile.role == 'patient' %}
+        <section id="measurementsSection" class="tab-content section-hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">
+                <i class="fas fa-chart-line text-purple-600 ml-2"></i>Mesures de glycémie
+            </h2>
+
+            <div class="bg-white rounded-2xl p-8 mb-8 shadow-lg">
+                <h3 class="text-xl font-bold text-gray-800 mb-6">Ajouter une nouvelle mesure</h3>
+                <form id="measurementForm" method="post" action="{% url 'measurement_add' %}" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {% csrf_token %}
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-3">Valeur de glycémie (mg/dL) *</label>
+                        <input type="number" name="glucose_level" class="form-input w-full" placeholder="120" step="0.1" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-3">Heure de mesure *</label>
+                        <select name="measurement_type" class="form-input w-full">
+                            <option value="fasting">A jeun</option>
+                            <option value="before_meal">Avant le repas</option>
+                            <option value="after_meal">Après le repas</option>
+                            <option value="bedtime">Avant le coucher</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-gray-700 font-semibold mb-3">Remarques</label>
+                        <textarea name="notes" class="form-input w-full" rows="2" placeholder="Toutes remarques supplémentaires..."></textarea>
+                    </div>
+                    <div class="md:col-span-2">
+                        <button type="submit" class="btn-primary w-full">
+                            <i class="fas fa-plus ml-2"></i>Ajouter une mesure
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-2xl p-8 shadow-lg">
+                <h3 class="text-xl font-bold text-gray-800 mb-6">Historique des mesures</h3>
+                <div id="measurementsList" class="overflow-x-auto">
+                    {% if recent_measurements %}
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Valeur</th>
+                                    <th>Date et heure</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for m in recent_measurements %}
+                                <tr>
+                                    <td>{{ m.get_measurement_type_display }}</td>
+                                    <td><strong>{% if m.measurement_type == "bp" %}{{ m.systolic }}/{{ m.diastolic }}{% else %}{{ m.value }} {{ m.unit }}{% endif %}</strong></td>
+                                    <td>{{ m.measured_at|date:"d/m/Y H:i" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <p class="text-gray-500 text-center py-8">Aucune mesure enregistrée pour le moment</p>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Stats Section (Doctor/Admin Only) -->
+        {% if user.is_authenticated and user.profile.role != 'patient' %}
+        <section id="statsSection" class="tab-content section-hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">
+                <i class="fas fa-chart-bar text-blue-600 ml-2"></i>Statistiques
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl p-8 shadow-lg">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Résumé rapide</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">Patients enregistrés</span>
+                            <span class="text-2xl font-bold text-purple-600">{{ total_patients|default:0 }}</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">Médecins enregistrés</span>
+                            <span class="text-2xl font-bold text-green-600">{{ total_doctors|default:0 }}</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">Nombre total de mesures</span>
+                            <span class="text-2xl font-bold text-blue-600">{{ total_measurements|default:0 }}</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">Conseils publiés</span>
+                            <span class="text-2xl font-bold text-yellow-600">{{ recent_tips|length }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-8 shadow-lg">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Liens rapides</h3>
+                    <div class="space-y-2">
+                        <a href="{% url 'patient_list' %}" class="block p-3 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition">
+                            <i class="fas fa-users ml-2"></i>Afficher tous les patients
+                        </a>
+                        {% if user.profile.role == 'admin' %}
+                        <a href="{% url 'doctor_list' %}" class="block p-3 rounded-lg bg-green-50 text-green-600 hover:bg-green-100 transition">
+                            <i class="fas fa-stethoscope ml-2"></i>Afficher tous les médecins
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'foodtips' %}" class="block p-3 rounded-lg bg-orange-50 text-orange-600 hover:bg-orange-100 transition">
+                            <i class="fas fa-lightbulb ml-2"></i>Afficher tous les conseils
+                        </a>
+                        <a href="{% url 'foodtips_pending' %}" class="block p-3 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition">
+                            <i class="fas fa-clock ml-2"></i>Conseils en attente
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Tips Section (All Users) -->
+        {% if user.is_authenticated %}
+        <section id="tipsSection" class="tab-content section-hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">
+                <i class="fas fa-lightbulb text-orange-600 ml-2"></i>Conseils nutrition fiables
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% if tips %}
+                    {% for tip in tips %}
+                    <div class="bg-white rounded-2xl overflow-hidden shadow-lg card-hover">
+                        {% if tip.image_file or tip.image %}
+                        <div class="h-48 overflow-hidden bg-gray-200">
+                            {% if tip.image_file %}
+                                <img src="{{ tip.image_file.url }}" alt="{{ tip.title }}" class="w-full h-full object-cover">
+                            {% else %}
+                                <img src="{{ tip.image }}" alt="{{ tip.title }}" class="w-full h-full object-cover">
+                            {% endif %}
+                        </div>
+                        {% else %}
+                        <div class="h-48 bg-gradient-to-br from-purple-200 to-purple-300 flex items-center justify-center">
+                            <i class="fas fa-utensils text-4xl text-purple-600 opacity-50"></i>
+                        </div>
+                        {% endif %}
+                        <div class="p-6">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="badge badge-primary">{{ tip.get_category_display }}</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-2">{{ tip.title }}</h3>
+                            <p class="text-gray-600 text-sm mb-4">{{ tip.content|truncatewords:20 }}</p>
+                            <a href="{% url 'tip_detail' tip.id %}" class="btn-primary w-full inline-block text-center">
+                                Lire la suite
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="col-span-full text-center py-12 bg-white rounded-2xl">
+                        <i class="fas fa-inbox text-4xl text-gray-400 mb-4"></i>
+                        <p class="text-gray-600">Aucun conseil disponible actuellement</p>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+        {% endif %}
+
+    </main>
+
+    <!-- Footer removed (centralized in base.html) -->
+
+    <script>
+        // Tab Switching
+        function switchTab(element) {
+            const section = element.dataset.section;
+            const sectionId = section + 'Section';
+            const sections = document.querySelectorAll('.tab-content');
+            sections.forEach(s => s.classList.add('section-hidden'));
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.remove('section-hidden');
+            }
+
+            const navBtns = document.querySelectorAll('.nav-btn');
+            navBtns.forEach(btn => btn.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        // Tab Click Handlers
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                switchTab(this);
+            });
+        });
+
+        // Patient Glucose Chart
+        {% if user.is_authenticated and user.profile.role == 'patient' and chart_data %}
+        const patientCtx = document.getElementById('patientGlucoseChart');
+        if (patientCtx) {
+            // Use server-provided patient chart data
+            // Use server-provided patient chart JSON
+            const chartObj = {{ chart_data_json|safe }};
+            if (chartObj) {
+                const patientData = {
+                    labels: chartObj.dates || [],
+                    datasets: [{
+                        label: 'Glycémie',
+                        data: chartObj.values || [],
+                        borderColor: '#764ba2',
+                        backgroundColor: 'rgba(118,75,162,0.1)',
+                        tension: 0.3,
+                        fill: true,
+                    }]
+                };
+
+                new Chart(patientCtx, {
+                    type: 'line',
+                    data: patientData,
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } },
+                        scales: { x: { grid: { display: false } }, y: { beginAtZero: true } }
+                    }
+                });
+            }
+        }
+        {% endif %}
+        
+        // Admin charts (measurements and doctor activity)
+        {% if user.is_authenticated and user.profile.role == 'admin' %}
+        (function(){
+            const adminLabels = {{ admin_measurement_labels_json|safe }};
+            const adminValues = {{ admin_measurement_values_json|safe }};
+            const doctorLabels = {{ doctor_activity_labels_json|safe }};
+            const doctorValues = {{ doctor_activity_values_json|safe }};
+
+            const adminCtx = document.getElementById('adminMeasurementChart');
+            if (adminCtx) {
+                new Chart(adminCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: adminLabels,
+                        datasets: [{
+                            label: 'Mesures (7 derniers jours)',
+                            data: adminValues,
+                            backgroundColor: 'rgba(118,75,162,0.8)'
+                        }]
+                    },
+                    options: { responsive: true }
+                });
+            }
+
+            const docCtx = document.getElementById('doctorActivityChart');
+            if (docCtx) {
+                new Chart(docCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: doctorLabels,
+                        datasets: [{
+                            label: 'Nombre de patients',
+                            data: doctorValues,
+                            backgroundColor: 'rgba(54,162,235,0.7)'
+                        }]
+                    },
+                    options: { responsive: true, indexAxis: 'y' }
+                });
+            }
+        })();
+        {% endif %}
+    </script>
+</body>
+</html>

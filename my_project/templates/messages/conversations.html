@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Conversations{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1>Conversations</h1>
+    
+    {% if conversations %}
+        <div class="list-group mt-3">
+            {% for conversation in conversations %}
+                <a href="{% url 'message_detail' conversation.messages.first.id %}" class="list-group-item list-group-item-action">
+                    <h5 class="mb-1">{{ conversation.subject|default:"(sans objet)" }}</h5>
+                    <p class="mb-1">Participants: {{ conversation.participants.all|join:", " }}</p>
+                    <small>{{ conversation.created_at|date:"Y-m-d H:i" }}</small>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info mt-3">
+            Aucune conversation pour le moment.
+        </div>
+    {% endif %}
+
+    <div class="mt-3">
+        <a href="{% url 'compose' %}" class="btn btn-primary">Nouvelle conversation</a>
+    </div>
+</div>
+{% endblock %}

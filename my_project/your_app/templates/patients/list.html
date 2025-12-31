@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Liste des patients{% endblock %}
+{% block content %}
+<h2>Patients</h2>
+<ul>
+    {% for p in patients %}
+    <li>{{ p.user.get_full_name }} ({{ p.medical_id }})</li>
+    {% empty %}
+    <li>Aucun patient.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

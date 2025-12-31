@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Détails Message{% endblock %}
+{% block content %}
+<h2>{{ message.subject|default:'((sans objet))' }}</h2>
+<p>De : {{ message.sender.get_full_name }}</p>
+<p>À : {{ message.recipient.get_full_name }}</p>
+<p>Date: {{ message.sent_at }}</p>
+<hr>
+<p>{{ message.body }}</p>
+<a href="{% url 'inbox' %}">Retour à la boîte de réception</a>
+{% endblock %}

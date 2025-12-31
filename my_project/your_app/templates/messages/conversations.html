@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Conversations{% endblock %}
+{% block content %}
+<h2>Conversations</h2>
+<ul>
+    {% for c in conversations %}
+    <li><a href="{% url 'message_detail' c.messages.first.pk %}">{{ c.subject|default:'((sans objet))' }} - Dernier : {{ c.created_at }}</a></li>
+    {% empty %}
+    <li>Aucune conversation.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

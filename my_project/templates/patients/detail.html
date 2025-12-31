@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Détails du patient{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1>{{ patient.user.get_full_name|default:patient.user.username }}</h1>
+    
+    <div class="card mb-3">
+        <div class="card-body">
+            <p><strong>Email:</strong> {{ patient.user.email }}</p>
+            <p><strong>Numéro de dossier médical:</strong> {{ patient.medical_id }}</p>
+            <p><strong>Date d'inscription:</strong> {{ patient.created_at|date:"Y-m-d" }}</p>
+        </div>
+    </div>
+
+    <h3>Mesures récentes</h3>
+    {% if measurements %}
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Type de mesure</th>
+                    <th>Valeur</th>
+                    <th>Date et heure</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for measurement in measurements %}
+                    <tr>
+                        <td>{{ measurement.get_measurement_type_display }}</td>
+                        <td>
+                            {% if measurement.measurement_type == "bp" %}
+                                {{ measurement.systolic }}/{{ measurement.diastolic }}
+                            {% else %}
+                                {{ measurement.value }} {{ measurement.unit }}
+                            {% endif %}
+                        </td>
+                        <td>{{ measurement.measured_at|date:"Y-m-d H:i" }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="alert alert-info">Aucune mesure enregistrée</div>
+    {% endif %}
+
+    <a href="{% url 'patient_list' %}" class="btn btn-secondary">Retour</a>
+</div>
+{% endblock %}

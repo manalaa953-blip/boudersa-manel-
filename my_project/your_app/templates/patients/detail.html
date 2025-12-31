@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Détails du patient{% endblock %}
+{% block content %}
+<h2>Détails {{ patient.user.get_full_name }}</h2>
+<p>ID médical : {{ patient.medical_id }}</p>
+<p>Date d'ajout: {{ patient.created_at }}</p>
+<a href="{% url 'patient_edit' patient.pk %}">Modifier</a> |
+<a href="{% url 'patient_delete' patient.pk %}">Supprimer</a>
+
+<h3>Activité des mesures</h3>
+<ul>
+	{% for m in measurements %}
+	<li>{{ m.get_measurement_type_display }} - {% if m.measurement_type == 'bp' %}{{ m.systolic }}/{{ m.diastolic }}{% else %}{{ m.value }} {{ m.unit }}{% endif %} - {{ m.measured_at }}</li>
+	{% empty %}
+	<li>Aucune mesure.</li>
+	{% endfor %}
+</ul>
+
+<h3>Graphiques</h3>
+<canvas id="glucoseChart" width="400" height="200"></canvas>
+<canvas id="bpChart" width="400" height="200"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const glucoseLabels = {{ glucose_labels|safe }};
+const glucoseData = {{ glucose_values|safe }};
+
+new Chart(document.getElementById('glucoseChart'), {
+	type: 'line',
+	data: {
+		labels: glucoseLabels,
+		datasets: [{
+			label: 'Glucose',
+			data: glucoseData,
+			borderColor: 'rgb(255,99,132)',
+			tension: 0.1
+		}]
+	}
+});
+
+const bpLabels = {{ bp_labels|safe }};
+const systolic = {{ systolic_values|safe }};
+const diastolic = {{ diastolic_values|safe }};
+
+new Chart(document.getElementById('bpChart'), {
+	type: 'line',
+	data: {
+		labels: bpLabels,
+		datasets: [
+			{ label: 'Systolic', data: systolic, borderColor: 'rgb(54,162,235)', tension: 0.1 },
+			{ label: 'Diastolic', data: diastolic, borderColor: 'rgb(75,192,192)', tension: 0.1 }
+		]
+	}
+});
+</script>
+{% endblock %}

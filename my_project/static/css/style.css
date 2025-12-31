@@ -1,0 +1,120 @@
+:root {
+  --primary-color: #3b82f6;
+  --primary-dark: #1e40af;
+  --secondary-color: #0ea5e9;
+  --success-color: #10b981;
+  --danger-color: #ef4444;
+  --warning-color: #f59e0b;
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+  --border: #e2e8f0;
+}
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--background);
+  color: var(--text-primary);
+}
+
+.navbar-brand {
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: var(--primary-color);
+}
+
+.card {
+  border: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  border-radius: 8px;
+  margin-bottom: 20px;
+  background-color: var(--surface);
+  transition: box-shadow 0.2s;
+}
+
+.card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.card-header {
+  background-color: var(--primary-color);
+  color: white;
+  border-radius: 8px 8px 0 0;
+  font-weight: 600;
+}
+
+.btn-primary {
+  background-color: var(--primary-color);
+  border: none;
+  border-radius: 6px;
+  font-weight: 500;
+  padding: 0.5rem 1.25rem;
+  transition: all 0.2s;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-dark);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.badge {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.75rem;
+  background-color: var(--primary-color);
+  border-radius: 4px;
+}
+
+footer {
+  margin-top: 50px;
+  padding: 2rem 0;
+  border-top: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text-secondary);
+}
+
+footer h5 {
+  color: var(--text-primary);
+  margin-bottom: 0.75rem;
+}
+
+footer p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.jumbotron {
+  background-color: var(--primary-color);
+  color: white;
+  padding: 3rem;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+table thead {
+  background-color: var(--background);
+  border-bottom: 1px solid var(--border);
+}
+
+table thead th {
+  color: var(--text-primary);
+  font-weight: 600;
+  padding: 0.75rem;
+}
+
+table tbody td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+table tbody tr:hover {
+  background-color: var(--background);
+}

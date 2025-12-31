@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ tip.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+  <div class="row g-4">
+    <!-- Main Content -->
+    <div class="col-lg-8">
+      <!-- Header Section -->
+      <div class="mb-4">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div>
+            <h1 class="mb-2 fw-bold" style="color: var(--primary);">{{ tip.title }}</h1>
+            <div class="d-flex flex-wrap gap-2">
+              <span class="badge bg-primary">
+                <i class="fas fa-list"></i> {{ tip.get_category_display }}
+              </span>
+              <span class="badge {% if tip.difficulty == 'easy' %}bg-success{% elif tip.difficulty == 'medium' %}bg-warning{% else %}bg-danger{% endif %}">
+                <i class="fas fa-gauge-high"></i> 
+                {% if tip.difficulty == 'easy' %}Facile{% elif tip.difficulty == 'medium' %}Moyen{% else %}Difficile{% endif %}
+              </span>
+              {% if tip.author %}
+                <span class="badge bg-info">
+                  <i class="fas fa-user"></i> {{ tip.author.get_full_name|default:tip.author.username }}
+                </span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Metadata -->
+        <div class="d-flex flex-wrap gap-3 text-muted small">
+          <span>
+            <i class="fas fa-calendar"></i> 
+            <strong>Créé:</strong> {{ tip.created_at|date:"d/m/Y H:i" }}
+          </span>
+          {% if tip.updated_at != tip.created_at %}
+          <span>
+            <i class="fas fa-history"></i> 
+            <strong>Dernière mise à jour:</strong> {{ tip.updated_at|date:"d/m/Y H:i" }}
+          </span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Image -->
+      {% if tip.image_file or tip.image %}
+        <div class="mb-4">
+          {% if tip.image_file %}
+            <img src="{{ tip.image_file.url }}" class="img-fluid rounded shadow" alt="{{ tip.title }}" style="max-height: 400px; object-fit: cover; width: 100%;">
+          {% else %}
+            <img src="{{ tip.image }}" class="img-fluid rounded shadow" alt="{{ tip.title }}" style="max-height: 400px; object-fit: cover; width: 100%;">
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <!-- Content Card -->
+      <div class="card border-0 shadow-lg mb-4">
+        <div class="card-body p-4">
+          <h4 class="mb-3 pb-2 border-bottom">
+            <i class="fas fa-file-alt" style="color: var(--primary);"></i>
+            Contenu du conseil
+          </h4>
+          <p class="fs-5 lh-lg" style="white-space: pre-wrap;">{{ tip.content }}</p>
+        </div>
+      </div>
+
+      <!-- Statistics -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+              <i class="fas fa-eye fa-2x mb-2" style="color: var(--primary);"></i>
+              <h6 class="text-muted mb-1">Vues</h6>
+              <h2 class="mb-0" style="color: var(--primary);">{{ tip.views }}</h2>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+              <i class="fas fa-heart fa-2x mb-2" style="color: var(--danger);"></i>
+              <h6 class="text-muted mb-1">Mentions J'aime</h6>
+              <h2 class="mb-0" style="color: var(--danger);">{{ tip.likes }}</h2>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="{% url 'foodtips' %}" class="btn btn-outline-secondary">
+          <i class="fas fa-arrow-left"></i> Retour à la liste
+        </a>
+        {% if user.profile.role == 'doctor' or user.profile.role == 'admin' or tip.author == user %}
+          <a href="{% url 'tip_edit' tip.id %}" class="btn btn-warning">
+            <i class="fas fa-pen"></i> Modifier
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      <!-- Information Card -->
+      <div class="card border-0 shadow-lg mb-4">
+        <div class="card-header bg-light border-0">
+          <h5 class="mb-0">
+            <i class="fas fa-info-circle" style="color: var(--primary);"></i>
+            Informations du conseil
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <h6 class="text-muted">Catégorie</h6>
+            <span class="badge bg-primary fs-6">{{ tip.get_category_display }}</span>
+          </div>
+          <div class="mb-3">
+            <h6 class="text-muted">Niveau de difficulté</h6>
+            <span class="badge {% if tip.difficulty == 'easy' %}bg-success{% elif tip.difficulty == 'medium' %}bg-warning{% else %}bg-danger{% endif %} fs-6">
+              {% if tip.difficulty == 'easy' %}Facile{% elif tip.difficulty == 'medium' %}Moyen{% else %}Difficile{% endif %}
+            </span>
+          </div>
+          <div class="mb-3">
+            <h6 class="text-muted">État</h6>
+            {% if tip.published %}
+              <span class="badge bg-success fs-6">
+                <i class="fas fa-check"></i> Publiée
+              </span>
+            {% else %}
+              <span class="badge bg-warning text-dark fs-6">
+                <i class="fas fa-clock"></i> En cours de révision
+              </span>
+            {% endif %}
+          </div>
+          {% if tip.author %}
+          <div>
+            <h6 class="text-muted">Auteur</h6>
+            <p class="mb-0">
+              <i class="fas fa-user"></i> 
+              <strong>{{ tip.author.get_full_name|default:tip.author.username }}</strong>
+            </p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Related Tips -->
+      {% if related %}
+      <div class="card border-0 shadow-lg">
+        <div class="card-header bg-light border-0">
+          <h5 class="mb-0">
+            <i class="fas fa-link" style="color: var(--primary);"></i>
+            Conseils similaires
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="list-group list-group-flush">
+            {% for t in related %}
+              <a href="{% url 'tip_detail' t.id %}" class="list-group-item list-group-item-action border-0 px-0 py-2">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <h6 class="mb-1">{{ t.title|truncatewords:6 }}</h6>
+                    <small class="text-muted">
+                      <i class="fas fa-eye"></i> {{ t.views }} |
+                      <i class="fas fa-heart"></i> {{ t.likes }}
+                    </small>
+                  </div>
+                  <i class="fas fa-chevron-left text-muted"></i>
+                </div>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

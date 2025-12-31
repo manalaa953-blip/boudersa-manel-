@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Conseils en attente de confirmation{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2>Conseils nutritionnels en attente de confirmation</h2>
+  {% if pending %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Adresse</th>
+          <th>Auteur</th>
+          <th>Date d'ajout</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tip in pending %}
+        <tr>
+          <td>{{ tip.title }}</td>
+          <td>{{ tip.author.get_full_name|default:tip.author.username }}</td>
+          <td>{{ tip.created_at|date:"d/m/Y H:i" }}</td>
+          <td>
+            <a href="{% url 'tip_detail' tip.pk %}" class="btn btn-sm btn-info">Voir</a>
+            <a href="{% url 'foodtip_toggle' tip.pk %}" class="btn btn-sm btn-success">Publier / Annuler la publication</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="alert alert-info">Aucun conseil en attente de confirmation.</div>
+  {% endif %}
+</div>
+{% endblock %}

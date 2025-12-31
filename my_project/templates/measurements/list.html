@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Mesures{% endblock %}
+
+{% block content %}
+<h2>Mesures</h2>
+
+<!-- Carte: Ajouter une mesure -->
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">Ajouter une mesure</div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-success">Ajouter</button>
+        </form>
+    </div>
+</div>
+
+<!-- Tableau des mesures précédentes -->
+<div class="card">
+    <div class="card-header bg-secondary text-white">Mesures précédentes</div>
+    <div class="card-body table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Valeur</th>
+                    <th>Tension artérielle (systolique/diastolique)</th>
+                    <th>Remarques</th>
+                    <th>Date de la mesure</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in measurements %}
+                <tr>
+                    <td>{{ m.get_measurement_type_display }}</td>
+                    <td>{{ m.value }}</td>
+                    <td>{{ m.systolic }}/{{ m.diastolic }}</td>
+                    <td>{{ m.notes }}</td>
+                    <td>{{ m.measured_at|date:"d/m/Y H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center">Aucune mesure pour le moment.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

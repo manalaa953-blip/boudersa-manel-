@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Médecins généralistes{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1>Liste des médecins généralistes</h1>
+    
+    <a href="{% url 'patient_create' %}" class="btn btn-primary mb-3">Ajouter Patient Nouveau</a>
+
+    {% if patients %}
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Numéro de dossier médical</th>
+                    <th>Date d'inscription</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for patient in patients %}
+                    <tr>
+                        <td>{{ patient.user.get_full_name|default:patient.user.username }}</td>
+                        <td>{{ patient.medical_id }}</td>
+                        <td>{{ patient.created_at|date:"Y-m-d" }}</td>
+                        <td>
+                            <a href="{% url 'patient_detail' patient.pk %}" class="btn btn-sm btn-info">Voir</a>
+                            <a href="{% url 'patient_edit' patient.pk %}" class="btn btn-sm btn-warning">Modifier</a>
+                            <a href="{% url 'patient_delete' patient.pk %}" class="btn btn-sm btn-danger">Supprimer</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="alert alert-info">Aucun médecin généraliste enregistré</div>
+    {% endif %}
+</div>
+{% endblock %}

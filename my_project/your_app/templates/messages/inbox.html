@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Boîte de réception{% endblock %}
+{% block content %}
+<h2>Boîte de réception</h2>
+<a href="{% url 'compose' %}">Nouveau message</a>
+<ul>
+    {% for m in messages %}
+    <li><a href="{% url 'message_detail' m.pk %}">{{ m.subject|default:'((sans objet))' }} - De {{ m.sender.get_full_name }}</a> {% if not m.read %}<strong>Nouveau</strong>{% endif %}</li>
+    {% empty %}
+    <li>Aucun message.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Détails du médecin{% endblock %}
+{% block content %}
+<h2>Détails {{ doctor.user.get_full_name }}</h2>
+<p>Spécialisation: {{ doctor.specialization }}</p>
+<p>Numéro de licence: {{ doctor.license_number }}</p>
+{% endblock %}

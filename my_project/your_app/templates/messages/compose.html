@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Envoyer un message{% endblock %}
+{% block content %}
+<h2>Nouveau message</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Envoyer</button>
+</form>
+{% endblock %}

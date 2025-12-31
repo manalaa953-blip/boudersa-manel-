@@ -1,0 +1,256 @@
+{% extends 'base.html' %}
+
+{% block title %}Conseils nutrition{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+
+  <!-- Header Section -->
+  <div class="d-flex justify-content-between align-items-center mb-5">
+    <div>
+      <h1 class="mb-2" style="color: var(--primary);">
+        <i class="fas fa-apple-alt"></i> Conseils nutrition
+      </h1>
+      <p class="text-muted mb-0">Explorez les conseils nutrition utiles et fiables</p>
+    </div>
+    {% if user.profile.role == 'doctor' or user.profile.role == 'admin' %}
+      <a href="{% url 'foodtip_create' %}" class="btn btn-success btn-lg">
+        <i class="fas fa-plus"></i> Nouveau conseil
+      </a>
+    {% else %}
+      <a href="{% url 'foodtip_create' %}" class="btn btn-info btn-lg">
+        <i class="fas fa-lightbulb"></i> Suggérer un conseil
+      </a>
+    {% endif %}
+  </div>
+
+  <!-- Info Alert for Patients -->
+  {% if user.profile.role == 'patient' %}
+  <div class="alert alert-info mb-4 border-0 shadow-sm">
+    <i class="fas fa-info-circle"></i>
+    <strong>Info:</strong> Vous pouvez suggérer des conseils nutritionnels qui seront examinés par les médecins avant publication
+  </div>
+  {% endif %}
+
+  <!-- Search & Filter Card -->
+  <div class="card border-0 shadow-lg mb-5">
+    <div class="card-body p-4">
+      <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-6">
+          <label for="search" class="form-label fw-bold mb-2">
+            <i class="fas fa-search" style="color: var(--primary);"></i>
+            Recherche
+          </label>
+          <input type="text" name="search" id="search" class="form-control form-control-lg" placeholder="Rechercher un conseil..." value="{{ search_query }}">
+        </div>
+        <div class="col-md-4">
+          <label for="category" class="form-label fw-bold mb-2">
+            <i class="fas fa-filter" style="color: var(--primary);"></i>
+            Catégorie
+          </label>
+          <select name="category" id="category" class="form-select form-select-lg">
+            <option value="">Toutes les catégories</option>
+            {% for value, label in categories %}
+              <option value="{{ value }}" {% if current_category == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-primary btn-lg w-100">
+            <i class="fas fa-search"></i> Rechercher
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Published Tips Section -->
+  {% if tips %}
+    <div class="mb-5">
+      <h3 class="mb-4 pb-3 border-bottom" style="color: var(--primary);">
+        <i class="fas fa-star"></i> Tous les conseils
+        <span class="badge bg-primary rounded-pill">{{ tips|length }}</span>
+      </h3>
+      <div class="row g-4">
+        {% for tip in tips %}
+          <div class="col-lg-4 col-md-6">
+            <div class="card h-100 border-0 shadow-lg transition-all" style="transition: all 0.3s ease;">
+              <!-- Image -->
+              <div style="height: 220px; overflow: hidden; background-color: var(--background);">
+                {% if tip.image_file %}
+                  <img src="{{ tip.image_file.url }}" class="card-img-top w-100 h-100" alt="{{ tip.title }}" style="object-fit: cover;">
+                {% elif tip.image %}
+                  <img src="{{ tip.image }}" class="card-img-top w-100 h-100" alt="{{ tip.title }}" style="object-fit: cover;">
+                {% else %}
+                  <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light">
+                    <i class="fas fa-utensils fa-3x text-muted"></i>
+                  </div>
+                {% endif %}
+              </div>
+
+              <!-- Card Body -->
+              <div class="card-body d-flex flex-column">
+                <!-- Badges -->
+                <div class="mb-3">
+                  <span class="badge bg-primary me-2">
+                    <i class="fas fa-list"></i> {{ tip.get_category_display }}
+                  </span>
+                  <span class="badge {% if tip.difficulty == 'easy' %}bg-success{% elif tip.difficulty == 'medium' %}bg-warning{% else %}bg-danger{% endif %}">
+                    <i class="fas fa-gauge-high"></i>
+                    {% if tip.difficulty == 'easy' %}Facile{% elif tip.difficulty == 'medium' %}Moyen{% else %}Difficile{% endif %}
+                  </span>
+                </div>
+
+                <!-- Title -->
+                <h5 class="card-title fw-bold">{{ tip.title }}</h5>
+
+                <!-- Author -->
+                {% if tip.author %}
+                  <small class="text-muted mb-2">
+                    <i class="fas fa-user-circle"></i> {{ tip.author.get_full_name|default:tip.author.username }}
+                  </small>
+                {% endif %}
+
+                <!-- Meta Info -->
+                <div class="small text-muted mb-3">
+                  <i class="fas fa-calendar"></i> {{ tip.created_at|date:"d/m/Y" }} |
+                  <i class="fas fa-eye"></i> {{ tip.views }} |
+                  <i class="fas fa-heart"></i> {{ tip.likes }}
+                </div>
+
+                <!-- Preview -->
+                <p class="card-text flex-grow-1 text-muted">
+                  {{ tip.content|truncatewords:20 }}
+                </p>
+
+                <!-- Button -->
+                <a href="{% url 'tip_detail' tip.id %}" class="btn btn-primary mt-auto">
+                  <i class="fas fa-arrow-left"></i> Voir les détails
+                </a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% else %}
+    <div class="alert alert-warning shadow-sm border-0 text-center py-5">
+      <i class="fas fa-search fa-2x mb-3"></i>
+      <h5>Aucun conseil trouvé</h5>
+      <p class="text-muted mb-0">
+        {% if search_query or current_category %}
+          Aucun conseil ne correspond à votre recherche. Essayez de rechercher une autre catégorie.
+        {% else %}
+          Aucun conseil pour le moment. Restez à l'écoute!
+        {% endif %}
+      </p>
+    </div>
+  {% endif %}
+
+  <!-- Pending Tips Section (Doctor/Admin Only) -->
+  {% if user.profile.role == 'doctor' or user.profile.role == 'admin' %}
+    {% if pending_tips %}
+      <hr class="my-5">
+      <div>
+        <h3 class="mb-4 pb-3 border-bottom" style="color: var(--warning);">
+          <i class="fas fa-clock"></i> Conseils en attente d'approbation
+          <span class="badge bg-warning text-dark rounded-pill">{{ pending_tips|length }}</span>
+        </h3>
+        <div class="row g-4">
+          {% for tip in pending_tips %}
+            <div class="col-lg-4 col-md-6">
+              <div class="card h-100 border-0 shadow-lg border-start border-5" style="border-color: var(--warning) !important;">
+                <!-- Image -->
+                <div style="height: 220px; overflow: hidden; background-color: var(--background);">
+                  {% if tip.image_file %}
+                    <img src="{{ tip.image_file.url }}" class="card-img-top w-100 h-100" alt="{{ tip.title }}" style="object-fit: cover;">
+                  {% elif tip.image %}
+                    <img src="{{ tip.image }}" class="card-img-top w-100 h-100" alt="{{ tip.title }}" style="object-fit: cover;">
+                  {% else %}
+                    <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light">
+                      <i class="fas fa-hourglass-half fa-3x text-warning"></i>
+                    </div>
+                  {% endif %}
+                </div>
+
+                <!-- Card Body -->
+                <div class="card-body d-flex flex-column">
+                  <!-- Badges -->
+                  <div class="mb-3">
+                    <span class="badge bg-warning text-dark me-2">
+                      <i class="fas fa-list"></i> {{ tip.get_category_display }}
+                    </span>
+                    <span class="badge {% if tip.difficulty == 'easy' %}bg-success{% elif tip.difficulty == 'medium' %}bg-warning{% else %}bg-danger{% endif %}">
+                      {% if tip.difficulty == 'easy' %}Facile{% elif tip.difficulty == 'medium' %}Moyen{% else %}Difficile{% endif %}
+                    </span>
+                  </div>
+
+                  <!-- Title -->
+                  <h5 class="card-title fw-bold">{{ tip.title }}</h5>
+
+                  <!-- Author -->
+                  {% if tip.author %}
+                    <small class="text-warning mb-2">
+                      <i class="fas fa-user-circle"></i> 
+                      <strong>{{ tip.author.get_full_name|default:tip.author.username }}</strong>
+                    </small>
+                  {% endif %}
+
+                  <!-- Meta Info -->
+                  <div class="small text-muted mb-3">
+                    <i class="fas fa-calendar"></i> {{ tip.created_at|date:"d/m/Y H:i" }}
+                  </div>
+
+                  <!-- Preview -->
+                  <p class="card-text flex-grow-1 text-muted">
+                    {{ tip.content|truncatewords:20 }}
+                  </p>
+
+                  <!-- Action Buttons -->
+                  <div class="d-flex gap-2 mt-auto">
+                    <a href="{% url 'tip_detail' tip.id %}" class="btn btn-info btn-sm flex-grow-1">
+                      <i class="fas fa-eye"></i> Voir
+                    </a>
+                    <a href="{% url 'tip_edit' tip.id %}" class="btn btn-warning btn-sm flex-grow-1">
+                      <i class="fas fa-pen"></i> Modifier
+                    </a>
+                    <form method="post" action="{% url 'foodtip_toggle' tip.id %}" style="display:contents;">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-success btn-sm flex-grow-1">
+                        <i class="fas fa-check"></i> Publier
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  {% endif %}
+
+</div>
+
+<style>
+  .card {
+    border-radius: 12px !important;
+  }
+
+  .card:hover {
+    box-shadow: 0 12px 35px rgba(102, 126, 234, 0.15) !important;
+    transform: translateY(-5px);
+  }
+
+  .form-control, .form-select {
+    border: 2px solid #e0e0e0 !important;
+    border-radius: 8px !important;
+    transition: all 0.3s ease !important;
+  }
+
+  .form-control:focus, .form-select:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1) !important;
+  }
+</style>
+{% endblock %}

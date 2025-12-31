@@ -1,0 +1,436 @@
+{% load static %}
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>{% block title %}Diabetes Guide{% endblock %}</title>
+
+	<!-- Favicon -->
+	<link rel="icon" href="{% static 'favicon.ico' %}">
+
+	<!-- Google Fonts - Arabic Support -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+	<!-- Bootstrap -->
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+	
+	<!-- Font Awesome for Icons -->
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+	<!-- Custom CSS -->
+	<style>
+		:root {
+			--primary: #3b82f6;
+			--primary-dark: #1e40af;
+			--primary-light: #dbeafe;
+			--secondary: #64748b;
+			--accent: #0ea5e9;
+			--background: #f8fafc;
+			--surface: #ffffff;
+			--text-primary: #1e293b;
+			--text-secondary: #64748b;
+			--border: #e2e8f0;
+			--success: #10b981;
+			--warning: #f59e0b;
+			--danger: #ef4444;
+		}
+
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		body {
+			font-family: 'Cairo', sans-serif;
+			background-color: var(--background);
+			color: var(--text-primary);
+			line-height: 1.6;
+		}
+
+		/* ===== Navbar ===== */
+		.navbar {
+			background-color: var(--surface);
+			box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+			padding: 0.75rem 0;
+			border-bottom: 1px solid var(--border);
+		}
+
+		.navbar-brand {
+			font-size: 1.3rem;
+			font-weight: 700;
+			color: var(--primary) !important;
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+		}
+
+		.navbar-brand i {
+			font-size: 1.5rem;
+		}
+
+		.nav-link {
+			color: var(--text-secondary) !important;
+			font-weight: 500;
+			transition: color 0.2s;
+			margin: 0 0.25rem;
+		}
+
+		.nav-link:hover {
+			color: var(--primary) !important;
+		}
+
+		/* ===== Alert Messages ===== */
+		.alert {
+			border: none;
+			border-radius: 6px;
+			font-weight: 500;
+			font-size: 0.95rem;
+		}
+
+		.alert-info {
+			background-color: #dbeafe;
+			color: #1e40af;
+		}
+
+		.alert-success {
+			background-color: #d1fae5;
+			color: #065f46;
+		}
+
+		.alert-warning {
+			background-color: #fef3c7;
+			color: #854d0e;
+		}
+
+		.alert-danger {
+			background-color: #fee2e2;
+			color: #991b1b;
+		}
+
+		/* ===== Container & Content ===== */
+		.container {
+			margin-top: 2rem;
+			margin-bottom: 4rem;
+		}
+
+		/* ===== Footer ===== */
+		footer {
+			background-color: var(--surface);
+			color: var(--text-secondary);
+			margin-top: 4rem;
+			padding: 2rem 0;
+			border-top: 1px solid var(--border);
+		}
+
+		footer p {
+			margin: 0;
+			font-size: 0.95rem;
+		}
+
+		footer h5 {
+			color: var(--text-primary);
+			margin-bottom: 0.75rem;
+		}
+
+		/* ===== Buttons ===== */
+		.btn-primary {
+			background-color: var(--primary);
+			border: none;
+			border-radius: 6px;
+			padding: 0.5rem 1.25rem;
+			font-weight: 500;
+			transition: background-color 0.2s, box-shadow 0.2s;
+		}
+
+		.btn-primary:hover {
+			background-color: var(--primary-dark);
+			box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+			color: white;
+		}
+
+		.btn-outline-primary {
+			color: var(--primary);
+			border: 1px solid var(--primary);
+			border-radius: 6px;
+		}
+
+		.btn-outline-primary:hover {
+			background-color: var(--primary-light);
+			border-color: var(--primary);
+			color: var(--primary);
+		}
+
+		/* ===== Cards ===== */
+		.card {
+			border: none;
+			border-radius: 8px;
+			box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+			transition: box-shadow 0.2s;
+			background-color: var(--surface);
+		}
+
+		.card:hover {
+			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+		}
+
+		.card-header {
+			background-color: var(--primary);
+			color: white;
+			border-radius: 8px 8px 0 0;
+			font-weight: 600;
+			border: none;
+		}
+
+		/* ===== Forms ===== */
+		.form-control, .form-select {
+			border: 1px solid var(--border);
+			border-radius: 6px;
+			padding: 0.5rem 0.75rem;
+			font-family: 'Cairo', sans-serif;
+			font-size: 0.95rem;
+		}
+
+		.form-control:focus, .form-select:focus {
+			border-color: var(--primary);
+			box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+		}
+
+		.form-label {
+			font-weight: 500;
+			margin-bottom: 0.4rem;
+			color: var(--text-primary);
+			font-size: 0.95rem;
+		}
+
+		/* ===== Tables ===== */
+		.table {
+			border-collapse: collapse;
+			font-size: 0.95rem;
+		}
+
+		.table thead {
+			background-color: var(--background);
+			border-bottom: 1px solid var(--border);
+		}
+
+		.table thead th {
+			color: var(--text-primary);
+			font-weight: 600;
+			padding: 0.75rem;
+		}
+
+		.table tbody td {
+			padding: 0.75rem;
+			border-bottom: 1px solid var(--border);
+		}
+
+		.table tbody tr:hover {
+			background-color: var(--background);
+		}
+
+		/* ===== Responsive ===== */
+		@media (max-width: 768px) {
+			.navbar-brand {
+				font-size: 1.2rem;
+			}
+
+			.nav-link {
+				margin: 0.25rem 0;
+			}
+
+			.nav-link::after {
+				display: none;
+			}
+
+			.container {
+				margin-top: 1rem;
+			}
+
+			footer {
+				margin-top: 3rem;
+				padding: 1.5rem 0;
+			}
+		}
+
+		/* ===== Animations ===== */
+		@keyframes fadeIn {
+			from {
+				opacity: 0;
+			}
+			to {
+				opacity: 1;
+			}
+		}
+
+		.alert {
+			animation: fadeIn 0.2s ease;
+		}
+
+		/* ===== Loading State ===== */
+		.spinner-border {
+			color: var(--primary);
+		}
+
+		/* ===== Accessibility ===== */
+		.sr-only {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			padding: 0;
+			margin: -1px;
+			overflow: hidden;
+			clip: rect(0, 0, 0, 0);
+			white-space: nowrap;
+			border-width: 0;
+		}
+
+		/* ===== Quick Nav Buttons (simpler access) ===== */
+		.nav-quick-btn {
+			background-color: transparent;
+			border: 1px solid var(--border);
+			color: var(--text-primary) !important;
+			padding: 0.4rem 0.8rem;
+			border-radius: 6px;
+			display: inline-flex;
+			align-items: center;
+			gap: 0.5rem;
+			font-weight: 500;
+			font-size: 0.9rem;
+			min-width: auto;
+			justify-content: center;
+			transition: all 0.2s;
+		}
+
+		.nav-quick-btn i { 
+			font-size: 0.95rem;
+			color: var(--primary);
+		}
+
+		.nav-quick-btn:hover {
+			background-color: var(--primary);
+			color: white !important;
+			border-color: var(--primary);
+		}
+		
+		.nav-quick-btn:hover i {
+			color: white;
+		}
+	</style>
+</head>
+<body>
+
+	<!-- Navigation Bar -->
+	<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+		<div class="container-fluid px-4">
+			<a class="navbar-brand" href="/">
+				<i class="fas fa-heartbeat"></i>
+				<span>Diabetes Guide</span>
+			</a>
+			<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+				<span class="navbar-toggler-icon"></span>
+			</button>
+			<div class="collapse navbar-collapse" id="navbarNav">
+				<div class="ms-auto d-flex align-items-center">
+					{% if user.is_authenticated %}
+						<div class="d-flex gap-2 align-items-center">
+							<a class="nav-quick-btn" href="{% url 'dashboard' %}" title="Dashboard">
+								<i class="fas fa-th-large"></i>
+								<span class="d-none d-md-inline"> Dashboard</span>
+							</a>
+							<a class="nav-quick-btn" href="{% url 'measurement_add' %}" title="Add Measurement">
+								<i class="fas fa-plus-circle"></i>
+								<span class="d-none d-md-inline"> Add</span>
+							</a>
+							<a class="nav-quick-btn" href="{% url 'patient_list' %}" title="Patients">
+								<i class="fas fa-users"></i>
+								<span class="d-none d-md-inline"> Patients</span>
+							</a>
+							<a class="nav-quick-btn" href="{% url 'doctor_list' %}" title="Doctors">
+								<i class="fas fa-stethoscope"></i>
+								<span class="d-none d-md-inline"> Doctors</span>
+							</a>
+							<a class="nav-quick-btn" href="{% url 'foodtips' %}" title="Nutrition Tips">
+								<i class="fas fa-apple-alt"></i>
+								<span class="d-none d-md-inline"> Nutrition</span>
+							</a>
+						</div>
+						<div class="ms-2">
+							<form method="post" action="{% url 'logout' %}" style="display:inline;">
+								{% csrf_token %}
+								<button type="submit" class="nav-quick-btn" title="{% trans 'Déconnexion' %}">
+									<i class="fas fa-sign-out-alt"></i>
+									<span class="d-none d-md-inline"> {% trans 'Déconnexion' %}</span>
+								</button>
+							</form>
+						</div>
+					{% else %}
+						<div class="d-flex gap-2 align-items-center ms-auto">
+							<a class="nav-quick-btn" href="{% url 'login' %}"><i class="fas fa-sign-in-alt"></i><span class="d-none d-md-inline"> {% trans 'Se connecter' %}</span></a>
+							<a class="nav-quick-btn" href="{% url 'register' %}"><i class="fas fa-user-plus"></i><span class="d-none d-md-inline"> {% trans 'Créer' %}</span></a>
+						</div>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+	</nav>
+
+	<!-- Main Content -->
+	<main class="container">
+		<!-- Alert Messages -->
+		{% if messages %}
+			{% for message in messages %}
+				<div class="alert alert-{% if message.tags %}{{ message.tags }}{% else %}info{% endif %} alert-dismissible fade show" role="alert">
+					<i class="fas fa-{% if message.tags %}{% if 'error' in message.tags or 'danger' in message.tags %}exclamation-circle{% elif 'success' in message.tags %}check-circle{% elif 'warning' in message.tags %}exclamation-triangle{% else %}info-circle{% endif %}{% else %}info-circle{% endif %} me-2"></i>
+					{{ message }}
+					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+				</div>
+			{% endfor %}
+		{% endif %}
+
+		<!-- Page Content -->
+		{% block content %}{% endblock %}
+	</main>
+
+	<!-- Footer -->
+	<footer class="text-center mt-5">
+		<div class="container-fluid">
+			<div class="row">
+				<div class="col-md-4 mb-3">
+					<h5>{% trans "À propos" %}</h5>
+					<p>{% trans "Application spécialisée dans la gestion des patients diabétiques et la prestation de soins médicaux" %}</p>
+				</div>
+				<div class="col-md-4 mb-3">
+					<h5>{% trans "Services" %}</h5>
+					<p>{% trans "Mesures médicales | Conseils alimentaires | Messagerie" %}</p>
+				</div>
+				<div class="col-md-4 mb-3">
+					<h5>{% trans "Suivez-nous" %}</h5>
+					<p>
+						<a href="#" class="text-white me-3"><i class="fab fa-facebook"></i></a>
+						<a href="#" class="text-white me-3"><i class="fab fa-twitter"></i></a>
+						<a href="#" class="text-white"><i class="fab fa-instagram"></i></a>
+					</p>
+				</div>
+			</div>
+			<hr class="border-light">
+			<p class="mb-0">© 2025 {% trans "Votre Guide Diabétique. Tous droits réservés." %}</p>
+			<p class="text-sm text-white mt-2">{% trans "Cette application est à des fins éducatives et ne remplace pas la consultation d'un médecin." %}</p>
+		</div>
+	</footer>
+
+	<!-- Bootstrap JS -->
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+	<!-- Block for additional scripts -->
+	{% block extra_js %}{% endblock %}
+
+	<!-- Block for page-specific head (styles/scripts) -->
+	{% block extra_head %}{% endblock %}
+
+</body>
+</html>

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Créer Médecin{% endblock %}
+{% block content %}
+<h2>Créer un médecin</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Créer</button>
+</form>
+{% endblock %}
